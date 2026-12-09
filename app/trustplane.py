@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import sqlite3
+import subprocess
 import sys
 from contextlib import closing
 from pathlib import Path
@@ -94,7 +95,7 @@ def main(argv: list[str] | None = None) -> int:
         )
         print("MATCH" if matched else "MISMATCH")
         return 0 if matched else 1
-    except (OSError, ValueError, sqlite3.Error, RuntimeError) as exc:
+    except (OSError, ValueError, sqlite3.Error, subprocess.SubprocessError) as exc:
         print(f"TrustPlane operation failed: {exc}", file=sys.stderr)
         return 1
 
