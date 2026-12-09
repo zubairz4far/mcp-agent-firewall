@@ -1,21 +1,27 @@
 import sqlite3
+from pathlib import Path
 
 import pytest
-from pathlib import Path
 
 from app.audit import AuditStore
 from app.models import Decision, EvaluationResult, RiskLevel
 
-pytest.importorskip("mlops_control_plane")
+merkle = pytest.importorskip("mlops_control_plane.merkle")
+signing = pytest.importorskip("mlops_control_plane.signed_checkpoint")
+signed_merkle = pytest.importorskip("mlops_control_plane.signed_merkle")
+mlops_store = pytest.importorskip("mlops_control_plane.store")
+adapter = pytest.importorskip("app.trustplane")
 
-from mlops_control_plane.merkle import MerkleTree, read_records  # noqa: E402
-from mlops_control_plane.signed_checkpoint import openssl  # noqa: E402
-from mlops_control_plane.signed_merkle import (  # noqa: E402
-    authenticate, sign_tree, verify_inclusion,
-)
-from mlops_control_plane.store import Store  # noqa: E402
-
-from app.trustplane import create_manifest, records, verify_history  # noqa: E402
+MerkleTree = merkle.MerkleTree
+read_records = merkle.read_records
+openssl = signing.openssl
+authenticate = signed_merkle.authenticate
+sign_tree = signed_merkle.sign_tree
+verify_inclusion = signed_merkle.verify_inclusion
+Store = mlops_store.Store
+create_manifest = adapter.create_manifest
+records = adapter.records
+verify_history = adapter.verify_history
 
 
 def keys(tmp_path: Path, name: str):
