@@ -22,3 +22,21 @@ jobs:
       - run: python scripts/run_observability_benchmark.py
       - run: python scripts/run_output_benchmark.py
       - run: docker build -t mcp-agent-firewall:test .
+
+  trustplane-cross-system:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/checkout@v4
+        with:
+          repository: zubairz4far/production-mlops-control-plane
+          ref: c303f265ac44373a53966352b415a62d71f3a817
+          path: trustplane-source
+          persist-credentials: false
+      - run: pip install -e ".[dev]"
+      - run: pip install ./trustplane-source --no-deps
+      - run: python -c "from mlops_control_plane.signed_merkle import sign_tree"
+      - run: pytest -q tests/test_trustplane.py -rA
